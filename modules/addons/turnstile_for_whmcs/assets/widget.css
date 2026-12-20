@@ -1,0 +1,6 @@
+.turnstile-for-whmcs { margin: 0 0 1rem; line-height: 0; }
+.turnstile-for-whmcs--center { display: flex; justify-content: center; }
+.turnstile-for-whmcs--end { display: flex; justify-content: flex-end; }
+.turnstile-for-whmcs--background { margin: 0; }
+.turnstile-for-whmcs--background iframe { margin-top: .75rem; }
+.turnstile-for-whmcs-notice { margin: 0 0 1rem; }

@@ -1,0 +1,35 @@
+name: release
+
+# A tag "v1.2.3" builds the installable archive and attaches it to a release of that name.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  archive:
+    name: Build archive
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches the module version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "VERSION = '${version}'" modules/addons/turnstile_for_whmcs/src/Module.php
+      - name: Build archive
+        run: |
+          mkdir build
+          zip -r -X "build/turnstile-for-whmcs-${GITHUB_REF_NAME#v}.zip" modules LICENSE README.md CHANGELOG.md
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## [$version]" '
+            /^## \[/ { printing = (index($0, heading) == 1); next }
+            printing
+          ' CHANGELOG.md > build/notes.md
+          gh release create "$GITHUB_REF_NAME" build/*.zip --title "$GITHUB_REF_NAME" --notes-file build/notes.md

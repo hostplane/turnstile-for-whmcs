@@ -1,0 +1,83 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.1', '8.2', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        if: runner.environment == 'github-hosted'
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, json, pdo_sqlite
+          coverage: none
+      # A runner without Composer gets the current release for the length of the job.
+      - name: Install dependencies
+        run: |
+          # Jobs may share a runner account; each keeps its own Composer cache.
+          export COMPOSER_CACHE_DIR="$RUNNER_TEMP/composer-cache"
+          composer="$(command -v composer || true)"
+          if [ -z "$composer" ]; then
+            composer="$RUNNER_TEMP/composer.phar"
+            curl -fsSL https://getcomposer.org/download/latest-stable/composer.phar -o "$composer"
+          fi
+          php${{ matrix.php }} "$composer" update --no-interaction --no-progress --prefer-dist
+      - name: Check syntax
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            php${{ matrix.php }} -l "$file" > /dev/null || status=1
+          done < <(find modules tests -name '*.php' -print0)
+          exit $status
+      - name: Run tests
+        run: php${{ matrix.php }} vendor/bin/phpunit
+
+  quality:
+    name: Coding standard and static analysis
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        if: runner.environment == 'github-hosted'
+        with:
+          php-version: '8.3'
+          coverage: none
+      # A runner without Composer gets the current release for the length of the job.
+      - name: Install dependencies
+        run: |
+          # Jobs may share a runner account; each keeps its own Composer cache.
+          export COMPOSER_CACHE_DIR="$RUNNER_TEMP/composer-cache"
+          composer="$(command -v composer || true)"
+          if [ -z "$composer" ]; then
+            composer="$RUNNER_TEMP/composer.phar"
+            curl -fsSL https://getcomposer.org/download/latest-stable/composer.phar -o "$composer"
+          fi
+          php8.3 "$composer" update --no-interaction --no-progress --prefer-dist
+      - name: Check coding standard
+        run: php8.3 vendor/bin/phpcs
+      - name: Analyse
+        run: php8.3 vendor/bin/phpstan analyse --memory-limit=512M --no-progress
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check script syntax
+        run: node --check modules/addons/turnstile_for_whmcs/assets/widget.js

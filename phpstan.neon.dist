@@ -1,0 +1,10 @@
+parameters:
+    level: 6
+    paths:
+        - modules/addons/turnstile_for_whmcs
+        - tests
+    excludePaths:
+        - modules/addons/turnstile_for_whmcs/views
+    scanFiles:
+        - tests/Support/whmcs.php
+    treatPhpDocTypesAsCertain: false

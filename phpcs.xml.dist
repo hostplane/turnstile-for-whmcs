@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<ruleset name="Turnstile for WHMCS">
+    <description>PSR-12, with the function names and file layout WHMCS requires of a module.</description>
+
+    <file>modules</file>
+    <file>tests</file>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+    <arg name="cache" value=".phpcs-cache"/>
+
+    <rule ref="PSR12"/>
+
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="160"/>
+            <property name="absoluteLineLimit" value="0"/>
+        </properties>
+        <!-- Language files and templates hold one text or one element per line. -->
+        <exclude-pattern>*/lang/*</exclude-pattern>
+        <exclude-pattern>*/views/*</exclude-pattern>
+    </rule>
+
+    <!-- WHMCS calls module functions by name and loads module files that both declare and execute. -->
+    <rule ref="PSR1.Files.SideEffects">
+        <exclude-pattern>*/turnstile_for_whmcs/*.php</exclude-pattern>
+        <exclude-pattern>*/lang/*</exclude-pattern>
+        <exclude-pattern>*/views/*</exclude-pattern>
+        <exclude-pattern>tests/bootstrap.php</exclude-pattern>
+        <exclude-pattern>tests/Support/whmcs.php</exclude-pattern>
+    </rule>
+    <rule ref="PSR1.Classes.ClassDeclaration.MultipleClasses">
+        <exclude-pattern>tests/Support/whmcs.php</exclude-pattern>
+    </rule>
+</ruleset>
