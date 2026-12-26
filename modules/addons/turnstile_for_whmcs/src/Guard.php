@@ -16,6 +16,7 @@ use Hostplane\TurnstileForWhmcs\Platform\Platform;
 use Hostplane\TurnstileForWhmcs\RateLimit\FixedWindowLimiter;
 use Hostplane\TurnstileForWhmcs\Security\ClientAddress;
 use Hostplane\TurnstileForWhmcs\Verification\Outcome;
+use Hostplane\TurnstileForWhmcs\Verification\Result;
 use Hostplane\TurnstileForWhmcs\Verification\Verifier;
 
 /**
@@ -123,8 +124,11 @@ final class Guard
     private function passes(ProtectedForm $form, Request $request, ?string $token = null): bool
     {
         $result = $this->verifier->verify($form, $token ?? $request->token());
-        $allowed = $result->passed()
-            || ($result->outcome === Outcome::Unavailable && in_array($form->id, $this->settings->list('fail_open_forms'), true));
+        $failOpen = in_array($form->id, $this->settings->list('fail_open_forms'), true);
+        if ($failOpen && $result->outcome === Outcome::Missing && !$this->verifier->isCloudflareReachable()) {
+            $result = new Result(Outcome::Unavailable, 'no token, and Cloudflare cannot be reached');
+        }
+        $allowed = $result->passed() || ($failOpen && $result->outcome === Outcome::Unavailable);
         $this->log->recordVerification($form->id, $result, $allowed, $request);
         if ($allowed && $form->background) {
             $expires = $this->platform->time() + $this->settings->int('background_session_ttl');

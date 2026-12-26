@@ -69,6 +69,12 @@ final class Harness
         $this->http->queueJson(['success' => true, 'hostname' => 'billing.example.com', 'action' => $action]);
     }
 
+    /** Queues Cloudflare's answer to the request that finds out whether it can be reached. */
+    public function cloudflareIsReachable(): void
+    {
+        $this->http->queueJson(['success' => false, 'error-codes' => ['invalid-input-response']]);
+    }
+
     /**
      * @param array<string, mixed> $body
      * @param array<string, mixed> $server

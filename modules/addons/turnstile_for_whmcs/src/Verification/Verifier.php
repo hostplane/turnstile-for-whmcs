@@ -25,6 +25,9 @@ final class Verifier
     private const SHARED_RESULT_TTL = 300;
     private const SHARED_LOCK_TIMEOUT = 10;
 
+    /** Seconds for which requests without a token share the answer whether Cloudflare can be reached. */
+    private const REACHABLE_TTL = 60;
+
     public function __construct(
         private readonly Settings $settings,
         private readonly Platform $platform,
@@ -40,6 +43,27 @@ final class Verifier
         }
 
         return $form->background ? $this->verifyShared($form, $token) : $this->ask($form, $token);
+    }
+
+    /**
+     * Whether Cloudflare answers the server. While it does not, the widget cannot load either, so
+     * visitors have no token to send.
+     */
+    public function isCloudflareReachable(): bool
+    {
+        $key = 'reachable';
+
+        return $this->store->synchronized($key, self::SHARED_LOCK_TIMEOUT, function () use ($key): bool {
+            $cached = $this->store->get($key);
+            if ($cached !== null) {
+                return $cached === 'yes';
+            }
+            $response = $this->post(['secret' => $this->settings->string('secret_key'), 'response' => 'probe'])->json();
+            $reachable = $response !== null && !in_array('internal-error', self::errorCodes($response), true);
+            $this->store->set($key, $reachable ? 'yes' : 'no', self::REACHABLE_TTL);
+
+            return $reachable;
+        });
     }
 
     /**

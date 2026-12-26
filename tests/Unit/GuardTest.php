@@ -28,7 +28,7 @@ final class GuardTest extends TestCase
     {
         $harness = new Harness();
 
-        $refusal = $this->refusal($harness, self::login(''));
+        $refusal = $this->refusal($harness, Harness::post('/register.php', ['register' => 'true'], '/register.php'));
 
         self::assertSame('refused', $refusal->kind);
         self::assertSame('The security check could not be completed. Please try again.', $refusal->notice);
@@ -86,6 +86,29 @@ final class GuardTest extends TestCase
         self::assertTrue($harness->events->events[0]['allowed']);
     }
 
+    public function testLetsTheLoginThroughWhenTheWidgetCannotLoadEither(): void
+    {
+        $harness = new Harness();
+        $harness->http->queue(new HttpResponse(0, '', 'Connection timed out'));
+
+        $harness->guard->handle(self::login(''));
+
+        self::assertSame('unavailable', $harness->events->events[0]['outcome']);
+        self::assertTrue($harness->events->events[0]['allowed']);
+    }
+
+    public function testRefusesALoginWithoutATokenWhileCloudflareAnswers(): void
+    {
+        $harness = new Harness();
+        $harness->cloudflareIsReachable();
+
+        $kinds = array_map(fn (string $token): string => $this->refusal($harness, self::login($token))->kind, ['', '']);
+
+        self::assertSame(['refused', 'refused'], $kinds);
+        self::assertCount(1, $harness->http->requests, 'The answer is shared by the requests that follow.');
+        self::assertSame('missing', $harness->events->events[0]['outcome']);
+    }
+
     public function testKeepsOtherFormsClosedWhileCloudflareIsUnreachable(): void
     {
         $harness = new Harness();
@@ -109,6 +132,7 @@ final class GuardTest extends TestCase
     {
         $harness = new Harness(['exempt_admins' => false]);
         $harness->platform->adminId = 1;
+        $harness->cloudflareIsReachable();
 
         self::assertSame('refused', $this->refusal($harness, self::login(''))->kind);
     }

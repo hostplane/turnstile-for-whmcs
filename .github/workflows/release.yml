@@ -22,7 +22,10 @@ jobs:
       - name: Build archive
         run: |
           mkdir build
-          zip -r -X "build/turnstile-for-whmcs-${GITHUB_REF_NAME#v}.zip" modules LICENSE README.md CHANGELOG.md
+          archive="build/turnstile-for-whmcs-${GITHUB_REF_NAME#v}.zip"
+          zip -r -X "$archive" modules LICENSE README.md CHANGELOG.md
+          # The name without a version gives the latest release a fixed download address.
+          cp "$archive" build/turnstile-for-whmcs.zip
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

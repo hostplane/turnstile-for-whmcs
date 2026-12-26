@@ -7,7 +7,7 @@ edited.
 
 - Protects login, registration, password reset, checkout, contact, ticket, domain search and domain
   transfer, plus any form you add by CSS selector.
-- Works with the stock Twenty-One, Nexus and Six themes and the Standard Cart and Nexus Cart order
+- Works with the stock Twenty-One and Nexus themes and the Standard Cart and Nexus Cart order
   forms. Custom themes are covered as long as they keep the stock form markup; if one does not, the
   selector of that form can be changed in the admin area.
 - Checks the host name and the form each token was issued for, so a token solved on another site or
@@ -19,7 +19,8 @@ edited.
 
 ## Requirements
 
-- WHMCS 8.6 or later (tested up to 9.1)
+- WHMCS 9.1. The module is written to run on 8.6 and later as well, but there only the placement of
+  the widget in the Twenty-One and Six templates of 8.13 has been tested.
 - PHP 8.1 or later with the cURL extension
 - A Cloudflare account; Turnstile is free
 
@@ -28,7 +29,7 @@ particular web server or hosting panel.
 
 ## Installation
 
-1. Download the latest archive from the [releases](https://github.com/hostplane/turnstile-for-whmcs/releases)
+1. Download the [latest archive](https://github.com/hostplane/turnstile-for-whmcs/releases/latest/download/turnstile-for-whmcs.zip)
    and extract it into the WHMCS directory. The module ends up in `modules/addons/turnstile_for_whmcs`.
 2. In the admin area open **System Settings > Addon Modules**, activate **Turnstile for WHMCS** and
    give your administrator role access to it.
@@ -89,9 +90,10 @@ The connection is optional. With it the **Cloudflare** tab lists the widgets of 
 - switch a widget between managed, non-interactive and invisible mode,
 - rotate the secret key and store the new one.
 
-Create an API token under **My Profile > API Tokens** with the permission **Account > Turnstile >
-Edit**, and copy the account ID from the dashboard. The token is used only for these actions; form
-verification needs just the widget keys.
+Create a token under [API tokens](https://dash.cloudflare.com/profile/api-tokens) of your Cloudflare
+profile with the permission **Account > Turnstile > Edit**, and copy the account ID from the
+dashboard. Turnstile does not support account API tokens. The token is used only for these actions;
+form verification needs just the widget keys.
 
 ## Custom forms
 
