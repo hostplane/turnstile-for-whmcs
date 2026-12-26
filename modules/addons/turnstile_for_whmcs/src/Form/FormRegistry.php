@@ -10,8 +10,9 @@ use Hostplane\TurnstileForWhmcs\Config\Settings;
  * The forms the module knows: the public WHMCS forms and the custom forms added in the settings.
  *
  * The built-in selectors match the markup of the Six, Twenty-One and Nexus templates and the
- * Standard Cart and Nexus Cart order forms. A theme with different markup sets its own selector in
- * the settings ("selector_overrides").
+ * Standard Cart and Nexus Cart order forms. The language and currency chooser in the footer is a GET
+ * form with the address of the current page, so selectors that look for a page name leave out GET
+ * forms. A theme with different markup sets its own selector in the settings ("selector_overrides").
  */
 final class FormRegistry
 {
@@ -38,12 +39,16 @@ final class FormRegistry
     public static function builtIn(): array
     {
         $forms = [
-            new ProtectedForm(self::LOGIN, 'login', ['form.login-form', 'form[action$="/login"]', 'form[action*="dologin.php"]']),
+            new ProtectedForm(
+                self::LOGIN,
+                'login',
+                ['form.login-form', 'form[action$="/login"]', 'form[action*="dologin.php"]:not([method="get"])'],
+            ),
             // Sites that rewrite their addresses change the action; the hidden field stays.
             new ProtectedForm(
                 self::REGISTER,
                 'register',
-                ['form[action*="register.php"]', 'form#frmCheckout:has(input[name="register"])'],
+                ['form[action*="register.php"]:not([method="get"])', 'form#frmCheckout:has(input[name="register"])'],
             ),
             new ProtectedForm(
                 self::PASSWORD_RESET,
@@ -52,11 +57,11 @@ final class FormRegistry
             ),
             // The order button sits in nested containers; the widget goes right above it.
             new ProtectedForm(self::CHECKOUT, 'checkout', ['form#frmCheckout[action*="checkout"]'], '#btnCompleteOrder'),
-            new ProtectedForm(self::CONTACT, 'contact', ['form[action*="contact.php"]']),
+            new ProtectedForm(self::CONTACT, 'contact', ['form[action*="contact.php"]:not([method="get"])']),
             new ProtectedForm(
                 self::TICKET,
                 'ticket',
-                ['form[action*="submitticket.php?step=3"]', 'form[action$="?step=3"][enctype="multipart/form-data"]'],
+                ['form[action*="submitticket.php?step=3"]:not([method="get"])', 'form[action$="?step=3"][enctype="multipart/form-data"]'],
             ),
             // Nexus Cart searches from script applications, not from forms.
             new ProtectedForm(
