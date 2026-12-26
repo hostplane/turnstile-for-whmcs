@@ -17,6 +17,9 @@ final class Request
     /** Cloudflare issues tokens of at most 2048 characters. */
     private const TOKEN_MAX_LENGTH = 2048;
 
+    /** Bodies without data. Scripts that have nothing to send post one of the JSON values. */
+    private const EMPTY_BODIES = ['', 'null', '{}', '[]'];
+
     /** Field of the call the page script makes to verify a background form for the session. */
     public const SESSION_VERIFICATION_FIELD = 'turnstile_for_whmcs_verify';
 
@@ -25,12 +28,14 @@ final class Request
      * @param array<string, mixed> $query
      * @param array<string, mixed> $body
      * @param array<string, mixed> $merged the merged request variables ($_REQUEST)
+     * @param string $input stream of the raw request body
      */
     public function __construct(
         private readonly array $server,
         private readonly array $query = [],
         private readonly array $body = [],
         private readonly array $merged = [],
+        private readonly string $input = 'php://input',
     ) {
     }
 
@@ -127,11 +132,13 @@ final class Request
     /** Whether the request carries data besides its route, in the query string or in a body of any type. */
     public function carriesData(): bool
     {
-        // A body of up to two characters is empty: "", "{}" or "[]".
-        return array_diff_key($this->query, ['rp' => true]) !== []
+        // Not $_GET: WHMCS adds the language of the visitor to it.
+        parse_str($this->queryString(), $query);
+        unset($query['rp']);
+
+        return $query !== []
             || $this->body !== []
-            || (int) ($this->server['CONTENT_LENGTH'] ?? 0) > 2
-            || isset($this->server['HTTP_TRANSFER_ENCODING']);
+            || !in_array(trim((string) file_get_contents($this->input)), self::EMPTY_BODIES, true);
     }
 
     /** Widget token of the request, "" when there is none or it is longer than a token can be. */

@@ -93,19 +93,29 @@ final class FormMatcherTest extends TestCase
         yield 'client area page' => ['GET', '/clientarea.php', '/clientarea.php', [], [], null];
     }
 
-    public function testRecognisesACheckoutThroughTheStoreApiByItsJsonBody(): void
+    #[DataProvider('storeApiCheckouts')]
+    public function testRecognisesACheckoutThroughTheStoreApiByItsData(string $uri, string $body, ?string $expected): void
     {
-        $checkout = static fn (string $length): Request => new Request([
-            'REQUEST_METHOD' => 'POST',
-            'REQUEST_URI' => '/index.php?rp=/api/v2/cart/1f0c/checkout',
-            'SCRIPT_NAME' => '/index.php',
-            'CONTENT_TYPE' => 'application/json',
-            'CONTENT_LENGTH' => $length,
-        ], ['rp' => '/api/v2/cart/1f0c/checkout']);
+        // WHMCS adds the language to the query variables of a visitor who has none in the session.
+        $request = new Request(
+            ['REQUEST_METHOD' => 'POST', 'REQUEST_URI' => $uri, 'SCRIPT_NAME' => '/index.php', 'CONTENT_TYPE' => 'application/json'],
+            ['rp' => '/api/v2/cart/1f0c/checkout', 'language' => 'english'],
+            input: 'data:text/plain,' . rawurlencode($body),
+        );
 
-        self::assertSame('checkout', $this->matcher()->match($checkout('120')));
-        self::assertNull($this->matcher()->match($checkout('2')));
-        self::assertNull($this->matcher()->match($checkout('')));
+        self::assertSame($expected, $this->matcher()->match($request));
+    }
+
+    /** @return iterable<string, array{string, string, ?string}> */
+    public static function storeApiCheckouts(): iterable
+    {
+        yield 'no body' => ['/api/v2/cart/1f0c/checkout', '', null];
+        yield 'null, as Nexus Cart sends it' => ['/api/v2/cart/1f0c/checkout', 'null', null];
+        yield 'an empty object' => ['/api/v2/cart/1f0c/checkout', "{}\n", null];
+        yield 'an empty list' => ['/index.php?rp=/api/v2/cart/1f0c/checkout', '[]', null];
+        yield 'customer data' => ['/api/v2/cart/1f0c/checkout', '{"paymentmethod":"stripe"}', 'checkout'];
+        yield 'customer data after white space' => ['/index.php?rp=/api/v2/cart/1f0c/checkout', str_repeat(' ', 9000) . '{"a":1}', 'checkout'];
+        yield 'data in the query string' => ['/api/v2/cart/1f0c/checkout?paymentmethod=stripe', '', 'checkout'];
     }
 
     public function testRecognisesFormsOfAnInstallationInASubfolder(): void
