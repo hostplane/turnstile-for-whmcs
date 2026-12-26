@@ -11,7 +11,7 @@ final class Module
 {
     public const NAME = 'turnstile_for_whmcs';
     public const TITLE = 'Turnstile for WHMCS';
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.0.1';
 
     /** Name of the form field the widget writes its token to. */
     public const TOKEN_FIELD = 'cf-turnstile-response';

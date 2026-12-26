@@ -135,7 +135,7 @@ $_LANG['setting.verify_action.label'] = 'Form check';
 $_LANG['setting.verify_action.help'] = 'Accept a token only for the form it was solved on, so a token from the login form cannot be used to place an order.';
 
 $_LANG['setting.widget_theme.label'] = 'Theme';
-$_LANG['setting.widget_theme.help'] = 'Automatic follows the colour mode of the page when the theme has one, otherwise the visitor\'s system.';
+$_LANG['setting.widget_theme.help'] = 'Automatic matches the widget to the page: light on a light background, dark on a dark one.';
 $_LANG['option.widget_theme.auto'] = 'Automatic';
 $_LANG['option.widget_theme.light'] = 'Light';
 $_LANG['option.widget_theme.dark'] = 'Dark';
@@ -212,7 +212,7 @@ $_LANG['forms.custom.path.help'] = 'Path of the request that submits the form, r
 // Cloudflare tab
 $_LANG['cloudflare.connect'] = 'Connect a Cloudflare Account';
 $_LANG['cloudflare.connect.help'] = 'With an API token the module creates the widget for this installation, keeps its host names and mode in step and rotates the secret key. The connection is optional: the module works with keys entered by hand.';
-$_LANG['cloudflare.connect.step1'] = 'In the Cloudflare dashboard open <strong>Manage Account &gt; Account API Tokens</strong> and create a custom token with the permission <strong>Account &gt; Turnstile &gt; Edit</strong>.';
+$_LANG['cloudflare.connect.step1'] = 'Open the <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">API tokens of your Cloudflare profile</a> and create a custom token with the permission <strong>Account &gt; Turnstile &gt; Edit</strong>. It has to be a token of your user profile; Turnstile does not support account API tokens.';
 $_LANG['cloudflare.connect.step2'] = 'Copy the <strong>Account ID</strong> from the account overview.';
 $_LANG['cloudflare.connect.step3'] = 'Enter both below. The token is stored encrypted and is used only for the actions on this page.';
 $_LANG['cloudflare.account_id'] = 'Account ID';
@@ -296,7 +296,7 @@ $_LANG['flash.custom_form_deleted'] = 'The form "%s" was deleted.';
 $_LANG['flash.log_cleared'] = 'The log was cleared.';
 $_LANG['flash.cloudflare_error'] = 'Cloudflare: %s';
 $_LANG['flash.cloudflare_credentials_invalid'] = 'Enter the 32-character account ID and an API token.';
-$_LANG['flash.cloudflare_connected'] = 'The Cloudflare account is connected; it has %d widgets.';
+$_LANG['flash.cloudflare_connected'] = 'The Cloudflare account is connected. Widgets in the account: %d.';
 $_LANG['flash.cloudflare_disconnected'] = 'The Cloudflare account was disconnected.';
 $_LANG['flash.cloudflare_widget_adopted'] = 'The keys of the widget "%s" were taken into the settings.';
 $_LANG['flash.cloudflare_hostname_missing'] = 'The widget does not list %s yet. Add the host name in the widget list.';
