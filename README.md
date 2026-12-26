@@ -7,7 +7,7 @@ edited.
 
 - Protects login, registration, password reset, checkout, contact, ticket, domain search and domain
   transfer, plus any form you add by CSS selector.
-- Works with the stock Twenty-One and Nexus themes and the Standard Cart and Nexus Cart order
+- Works with the stock Twenty-One, Nexus and Six themes and the Standard Cart and Nexus Cart order
   forms. Custom themes are covered as long as they keep the stock form markup; if one does not, the
   selector of that form can be changed in the admin area.
 - Checks the host name and the form each token was issued for, so a token solved on another site or
@@ -19,8 +19,7 @@ edited.
 
 ## Requirements
 
-- WHMCS 9.1. The module is written to run on 8.6 and later as well, but there only the placement of
-  the widget in the Twenty-One and Six templates of 8.13 has been tested.
+- WHMCS 8.6 or later (tested on 8.13.8 and 9.1.3)
 - PHP 8.1 or later with the cURL extension
 - A Cloudflare account; Turnstile is free
 
@@ -136,6 +135,9 @@ sees, the Cloudflare widget and whether each protected form actually receives to
 
 **A form shows no widget.** The theme's markup differs from the stock template. Look up the form in
 the page source and enter a selector that matches it under **Forms**.
+
+**The widget does not load and the form shows a message.** A `Content-Security-Policy` header of the
+site may block it. Allow `https://challenges.cloudflare.com` in `script-src` and `frame-src`.
 
 **Every submission is refused with a host name error.** The widget in Cloudflare does not list the
 host name of your WHMCS, or WHMCS is reached under a second host name. Add it to the widget (the

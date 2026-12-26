@@ -5,6 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.0.1] - 2026-12-26
 
+### Security
+
+- The check could be bypassed on login, checkout sign-in, password reset and domain search by writing
+  the address differently, for example with a doubled slash. WHMCS served such requests while the
+  module did not recognise them. Updating is recommended.
+- Sign-in, checkout and domain lookups through the store API of WHMCS 9, and the older `domainoptions`
+  request of the cart, are now covered by the checks and the lookup limit.
+
 ### Fixed
 
 - The login form was not open during a Cloudflare outage when the widget could not load in the
@@ -16,10 +24,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the API tokens of the user profile.
 - With the theme set to Automatic, visitors whose system is in dark mode saw a dark widget on light
   pages. The widget now matches the background of the page it stands on.
+- The language and currency chooser of Twenty-One and Nexus no longer gets a widget of its own on the
+  registration and contact pages.
 
 ### Changed
 
-- The requirements name the WHMCS version the module is tested on, 9.1.
 - Each release also carries the archive as `turnstile-for-whmcs.zip`, so the latest version has a
   fixed download address.
 

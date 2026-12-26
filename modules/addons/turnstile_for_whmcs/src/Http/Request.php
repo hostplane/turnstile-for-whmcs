@@ -55,20 +55,41 @@ final class Request
         return (string) ($this->server['REQUEST_URI'] ?? '');
     }
 
-    /** Decoded path of the request without a trailing slash. */
+    /** Decoded, normalised path of the request. */
     public function path(): string
     {
-        return rtrim(rawurldecode((string) parse_url($this->uri(), PHP_URL_PATH)), '/');
+        // Not parse_url(): it takes "//login" for a host name and gives up on addresses such as "///login".
+        $path = preg_replace('#^[a-z][a-z0-9+.-]*://[^/?\#]*#i', '', $this->uri());
+
+        return self::normalizePath(rawurldecode((string) preg_replace('/[?#].*$/s', '', (string) $path)));
     }
 
     public function queryString(): string
     {
-        return (string) parse_url($this->uri(), PHP_URL_QUERY);
+        return explode('?', $this->uri(), 2)[1] ?? '';
     }
 
     public function scriptName(): string
     {
-        return (string) ($this->server['SCRIPT_NAME'] ?? '');
+        return self::normalizePath((string) ($this->server['SCRIPT_NAME'] ?? ''));
+    }
+
+    /**
+     * One spelling for the paths a server and WHMCS take for the same page: a leading slash, no
+     * trailing or repeated slashes and no "." or ".." segments. The root is "".
+     */
+    public static function normalizePath(string $path): string
+    {
+        $segments = [];
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '..') {
+                array_pop($segments);
+            } elseif ($segment !== '' && $segment !== '.') {
+                $segments[] = $segment;
+            }
+        }
+
+        return $segments === [] ? '' : '/' . implode('/', $segments);
     }
 
     public function script(): string
@@ -101,6 +122,16 @@ final class Request
     public function hasValue(string $name, string $value): bool
     {
         return in_array($value, $this->values($name), true);
+    }
+
+    /** Whether the request carries data besides its route, in the query string or in a body of any type. */
+    public function carriesData(): bool
+    {
+        // A body of up to two characters is empty: "", "{}" or "[]".
+        return array_diff_key($this->query, ['rp' => true]) !== []
+            || $this->body !== []
+            || (int) ($this->server['CONTENT_LENGTH'] ?? 0) > 2
+            || isset($this->server['HTTP_TRANSFER_ENCODING']);
     }
 
     /** Widget token of the request, "" when there is none or it is longer than a token can be. */
